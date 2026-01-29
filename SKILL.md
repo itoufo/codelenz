@@ -228,54 +228,115 @@ Glob で `src/**/*.ts` と `src/**/*.tsx`（または該当する拡張子）を
   <title>{AXIS_NAME_JA} - {PROJECT_NAME} レビュー</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.7; }
-    .header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 2.5rem 2rem; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif; background: #f1f5f9; color: #1e293b; line-height: 1.7; }
+    .header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); color: #fff; padding: 2.5rem 2rem; position: relative; overflow: hidden; }
+    .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(ellipse at 70% 50%, rgba(59,130,246,0.08) 0%, transparent 60%); }
+    .header-inner { position: relative; max-width: 960px; margin: 0 auto; }
     .header h1 { font-size: 1.75rem; font-weight: 700; letter-spacing: 0.02em; }
     .header .meta { font-size: 0.875rem; color: #94a3b8; margin-top: 0.5rem; }
     .container { max-width: 960px; margin: 0 auto; padding: 2rem 1.5rem; }
-    .grade-section { display: flex; align-items: center; gap: 2rem; margin-bottom: 2.5rem; padding: 1.5rem; background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .grade-badge { width: 88px; height: 88px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.25rem; font-weight: 800; color: #fff; flex-shrink: 0; box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+    .back-link { display: inline-flex; align-items: center; gap: 0.375rem; margin-bottom: 1.5rem; color: #3b82f6; text-decoration: none; font-size: 0.875rem; font-weight: 500; padding: 0.375rem 0.75rem; border-radius: 6px; transition: background 0.15s; }
+    .back-link:hover { background: rgba(59,130,246,0.08); }
+
+    /* Grade Section */
+    .grade-section { display: flex; align-items: center; gap: 2rem; margin-bottom: 2rem; padding: 2rem; background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 12px rgba(0,0,0,0.04); }
+    .grade-badge { width: 96px; height: 96px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 2.5rem; font-weight: 800; color: #fff; flex-shrink: 0; box-shadow: 0 4px 16px rgba(0,0,0,0.15); }
     .grade-A { background: linear-gradient(135deg, #22c55e, #16a34a); }
     .grade-B { background: linear-gradient(135deg, #3b82f6, #2563eb); }
     .grade-C { background: linear-gradient(135deg, #eab308, #ca8a04); }
     .grade-D { background: linear-gradient(135deg, #f97316, #ea580c); }
     .grade-F { background: linear-gradient(135deg, #ef4444, #dc2626); }
-    .grade-text h2 { font-size: 1.125rem; font-weight: 600; margin-bottom: 0.5rem; }
-    .grade-text p { color: #475569; font-size: 0.9375rem; }
-    .section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e2e8f0; }
-    .findings-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-bottom: 2.5rem; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
-    .findings-table th { background: #1e293b; color: #fff; padding: 0.875rem 1rem; text-align: left; font-size: 0.8125rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; }
-    .findings-table td { padding: 0.875rem 1rem; border-bottom: 1px solid #e2e8f0; font-size: 0.875rem; vertical-align: top; background: #fff; }
-    .findings-table tr:last-child td { border-bottom: none; }
-    .findings-table tr:hover td { background: #f8fafc; }
-    .severity { display: inline-block; padding: 0.1875rem 0.625rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 700; color: #fff; letter-spacing: 0.025em; }
+    .grade-text { flex: 1; }
+    .grade-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.25rem; }
+    .grade-label-A { color: #16a34a; }
+    .grade-label-B { color: #2563eb; }
+    .grade-label-C { color: #ca8a04; }
+    .grade-label-D { color: #ea580c; }
+    .grade-label-F { color: #dc2626; }
+    .grade-text h2 { font-size: 1.125rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .grade-text p { color: #475569; font-size: 0.9375rem; line-height: 1.8; }
+
+    /* Distribution Bar */
+    .dist-bar-wrap { margin-bottom: 0.75rem; }
+    .dist-bar { display: flex; height: 10px; border-radius: 99px; overflow: hidden; background: #e2e8f0; }
+    .dist-seg-critical { background: #dc2626; }
+    .dist-seg-high { background: #ea580c; }
+    .dist-seg-medium { background: #eab308; }
+    .dist-seg-low { background: #22c55e; }
+
+    /* Stats */
+    .stats-bar { display: flex; gap: 0.75rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
+    .stat-card { background: #fff; border-radius: 12px; padding: 1rem 1.25rem; flex: 1; min-width: 110px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-top: 3px solid transparent; transition: transform 0.15s, box-shadow 0.15s; }
+    .stat-card:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .stat-card-critical { border-top-color: #dc2626; }
+    .stat-card-high { border-top-color: #ea580c; }
+    .stat-card-medium { border-top-color: #eab308; }
+    .stat-card-low { border-top-color: #22c55e; }
+    .stat-card .stat-value { font-size: 1.75rem; font-weight: 800; }
+    .stat-card .stat-label { font-size: 0.6875rem; color: #64748b; margin-top: 0.125rem; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; }
+    .stat-critical { color: #dc2626; }
+    .stat-high { color: #ea580c; }
+    .stat-medium { color: #ca8a04; }
+    .stat-low { color: #16a34a; }
+
+    /* Section Title */
+    .section-title { font-size: 1.125rem; font-weight: 700; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e2e8f0; display: flex; align-items: center; gap: 0.5rem; }
+    .section-count { font-size: 0.75rem; font-weight: 600; color: #64748b; background: #f1f5f9; padding: 0.125rem 0.625rem; border-radius: 99px; }
+
+    /* Finding Cards */
+    .finding-card { background: #fff; border-radius: 12px; margin-bottom: 0.75rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-left: 4px solid #e2e8f0; overflow: hidden; transition: box-shadow 0.15s; }
+    .finding-card:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .finding-card-critical { border-left-color: #dc2626; }
+    .finding-card-high { border-left-color: #ea580c; }
+    .finding-card-medium { border-left-color: #eab308; }
+    .finding-card-low { border-left-color: #22c55e; }
+    .finding-header { display: flex; align-items: center; gap: 0.75rem; padding: 1rem 1.25rem 0.5rem; flex-wrap: wrap; }
+    .severity { display: inline-block; padding: 0.1875rem 0.625rem; border-radius: 9999px; font-size: 0.6875rem; font-weight: 700; color: #fff; letter-spacing: 0.03em; text-transform: uppercase; }
     .severity-critical { background: #dc2626; }
     .severity-high { background: #ea580c; }
     .severity-medium { background: #ca8a04; }
     .severity-low { background: #65a30d; }
-    .file-path { font-family: 'SF Mono', 'Fira Code', Consolas, monospace; font-size: 0.8rem; color: #6366f1; word-break: break-all; }
-    .roadmap { margin-bottom: 2rem; }
-    .roadmap-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1.25rem 1.5rem; margin-bottom: 0.75rem; display: flex; gap: 1rem; align-items: flex-start; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
-    .roadmap-number { width: 32px; height: 32px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.875rem; flex-shrink: 0; }
-    .roadmap-content strong { display: block; margin-bottom: 0.25rem; }
-    .roadmap-content p { color: #64748b; font-size: 0.875rem; margin: 0; }
-    .stats-bar { display: flex; gap: 1rem; margin-bottom: 2.5rem; flex-wrap: wrap; }
-    .stat-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 8px; padding: 1rem 1.25rem; flex: 1; min-width: 120px; text-align: center; }
-    .stat-card .stat-value { font-size: 1.5rem; font-weight: 800; }
-    .stat-card .stat-label { font-size: 0.75rem; color: #64748b; margin-top: 0.25rem; }
-    .stat-critical { color: #dc2626; }
-    .stat-high { color: #ea580c; }
-    .stat-medium { color: #ca8a04; }
-    .stat-low { color: #65a30d; }
+    .finding-category { font-size: 0.8125rem; font-weight: 700; color: #334155; }
+    .file-path { font-family: 'SF Mono', 'Fira Code', Consolas, monospace; font-size: 0.75rem; color: #6366f1; background: #f1f5f9; padding: 0.125rem 0.5rem; border-radius: 4px; word-break: break-all; margin-left: auto; }
+    .finding-body { padding: 0.5rem 1.25rem 1rem; }
+    .finding-desc { font-size: 0.875rem; color: #334155; margin-bottom: 0.5rem; line-height: 1.7; }
+    .finding-recommend { font-size: 0.8125rem; color: #64748b; padding-left: 1rem; border-left: 2px solid #e2e8f0; line-height: 1.7; }
+    .findings-list { margin-bottom: 2.5rem; }
+
+    /* Roadmap Timeline */
+    .roadmap { margin-bottom: 2rem; position: relative; padding-left: 2rem; }
+    .roadmap::before { content: ''; position: absolute; left: 15px; top: 16px; bottom: 16px; width: 2px; background: linear-gradient(to bottom, #3b82f6, #e2e8f0); border-radius: 1px; }
+    .roadmap-item { background: #fff; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; position: relative; box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: box-shadow 0.15s; }
+    .roadmap-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .roadmap-number { width: 30px; height: 30px; background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8125rem; position: absolute; left: -2rem; top: 1.25rem; transform: translateX(-50%); box-shadow: 0 0 0 4px #f1f5f9; }
+    .roadmap-content strong { display: block; margin-bottom: 0.375rem; font-size: 0.9375rem; }
+    .roadmap-content p { color: #64748b; font-size: 0.875rem; margin: 0; line-height: 1.7; }
+
+    /* Footer */
     .footer { text-align: center; color: #94a3b8; font-size: 0.75rem; padding: 2rem 0; border-top: 1px solid #e2e8f0; margin-top: 2rem; }
-    .back-link { display: inline-block; margin-bottom: 1.5rem; color: #3b82f6; text-decoration: none; font-size: 0.875rem; font-weight: 500; }
-    .back-link:hover { text-decoration: underline; }
+
+    /* Print */
+    @media print {
+      body { background: #fff; }
+      .header { break-after: avoid; }
+      .finding-card, .roadmap-item { break-inside: avoid; }
+      .stat-card:hover, .finding-card:hover, .roadmap-item:hover { transform: none; box-shadow: none; }
+    }
+
+    /* Mobile */
+    @media (max-width: 640px) {
+      .grade-section { flex-direction: column; text-align: center; gap: 1rem; }
+      .finding-header { flex-direction: column; align-items: flex-start; }
+      .file-path { margin-left: 0; }
+    }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>{AXIS_NAME_JA}</h1>
-    <div class="meta">{PROJECT_NAME} | {DATE}</div>
+    <div class="header-inner">
+      <h1>{AXIS_NAME_JA}</h1>
+      <div class="meta">{PROJECT_NAME} | {DATE}</div>
+    </div>
   </div>
   <div class="container">
     <a href="index.html" class="back-link">&larr; ダッシュボードに戻る</a>
@@ -283,55 +344,60 @@ Glob で `src/**/*.ts` と `src/**/*.tsx`（または該当する拡張子）を
     <div class="grade-section">
       <div class="grade-badge grade-{GRADE}">{GRADE}</div>
       <div class="grade-text">
-        <h2>総合評価</h2>
+        <div class="grade-label grade-label-{GRADE}">{GRADE_LABEL}</div>
+        <!-- GRADE_LABEL: A=優秀 B=良好 C=要改善 D=要注意 F=危険 -->
+        <h2>{AXIS_NAME_JA}</h2>
         <p>{SUMMARY_TEXT}</p>
       </div>
     </div>
 
+    <div class="dist-bar-wrap">
+      <div class="dist-bar">
+        <!-- 各セグメントの width を検出事項数の比率(%)で指定 -->
+        <div class="dist-seg-critical" style="width:{CRITICAL_PCT}%"></div>
+        <div class="dist-seg-high" style="width:{HIGH_PCT}%"></div>
+        <div class="dist-seg-medium" style="width:{MEDIUM_PCT}%"></div>
+        <div class="dist-seg-low" style="width:{LOW_PCT}%"></div>
+      </div>
+    </div>
+
     <div class="stats-bar">
-      <div class="stat-card">
+      <div class="stat-card stat-card-critical">
         <div class="stat-value stat-critical">{CRITICAL_COUNT}</div>
         <div class="stat-label">Critical</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card stat-card-high">
         <div class="stat-value stat-high">{HIGH_COUNT}</div>
         <div class="stat-label">High</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card stat-card-medium">
         <div class="stat-value stat-medium">{MEDIUM_COUNT}</div>
         <div class="stat-label">Medium</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card stat-card-low">
         <div class="stat-value stat-low">{LOW_COUNT}</div>
         <div class="stat-label">Low</div>
       </div>
     </div>
 
-    <h2 class="section-title">検出事項</h2>
-    <table class="findings-table">
-      <thead>
-        <tr>
-          <th>カテゴリ</th>
-          <th>ファイル</th>
-          <th>重要度</th>
-          <th>説明</th>
-          <th>推奨対応</th>
-        </tr>
-      </thead>
-      <tbody>
-        <!-- 各検出事項を以下の形式で行として挿入 -->
-        <!--
-        <tr>
-          <td>カテゴリ名</td>
-          <td class="file-path">src/path/to/file.ts:行番号</td>
-          <td><span class="severity severity-{level}">LEVEL</span></td>
-          <td>問題の説明</td>
-          <td>推奨される対応</td>
-        </tr>
-        -->
-        {FINDINGS_ROWS}
-      </tbody>
-    </table>
+    <h2 class="section-title">検出事項 <span class="section-count">{TOTAL_FINDINGS}件</span></h2>
+    <div class="findings-list">
+      <!-- 各検出事項を以下の形式でカードとして挿入 -->
+      <!--
+      <div class="finding-card finding-card-{level}">
+        <div class="finding-header">
+          <span class="severity severity-{level}">LEVEL</span>
+          <span class="finding-category">カテゴリ名</span>
+          <span class="file-path">src/path/to/file.ts:行番号</span>
+        </div>
+        <div class="finding-body">
+          <p class="finding-desc">問題の説明</p>
+          <p class="finding-recommend">推奨される対応</p>
+        </div>
+      </div>
+      -->
+      {FINDING_CARDS}
+    </div>
 
     <h2 class="section-title">改善ロードマップ</h2>
     <div class="roadmap">
@@ -366,52 +432,103 @@ Glob で `src/**/*.ts` と `src/**/*.tsx`（または該当する拡張子）を
   <title>プロジェクトレビュー ダッシュボード - {PROJECT_NAME}</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif; background: #f8fafc; color: #1e293b; line-height: 1.7; }
-    .header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); color: #fff; padding: 2.5rem 2rem; text-align: center; }
+    body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif; background: #f1f5f9; color: #1e293b; line-height: 1.7; }
+    .header { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #0f172a 100%); color: #fff; padding: 3rem 2rem; text-align: center; position: relative; overflow: hidden; }
+    .header::before { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(ellipse at 50% 80%, rgba(59,130,246,0.1) 0%, transparent 60%); }
+    .header-inner { position: relative; }
     .header h1 { font-size: 1.75rem; font-weight: 700; }
     .header .meta { font-size: 0.875rem; color: #94a3b8; margin-top: 0.5rem; }
     .container { max-width: 1060px; margin: 0 auto; padding: 2rem 1.5rem; }
-    .overall-section { text-align: center; margin-bottom: 3rem; }
-    .overall-badge { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 800; color: #fff; margin: 0 auto 1rem; box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+
+    /* Overall Grade */
+    .overall-section { text-align: center; margin-bottom: 3rem; background: #fff; border-radius: 20px; padding: 2.5rem 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 4px 16px rgba(0,0,0,0.04); }
+    .overall-badge { width: 120px; height: 120px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 3rem; font-weight: 800; color: #fff; margin: 0 auto 0.75rem; box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
     .grade-A { background: linear-gradient(135deg, #22c55e, #16a34a); }
     .grade-B { background: linear-gradient(135deg, #3b82f6, #2563eb); }
     .grade-C { background: linear-gradient(135deg, #eab308, #ca8a04); }
     .grade-D { background: linear-gradient(135deg, #f97316, #ea580c); }
     .grade-F { background: linear-gradient(135deg, #ef4444, #dc2626); }
-    .overall-section h2 { font-size: 1.25rem; margin-bottom: 0.5rem; }
-    .overall-section p { color: #64748b; max-width: 600px; margin: 0 auto; }
-    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 3rem; }
-    .axis-card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 1.75rem; text-decoration: none; color: inherit; display: block; transition: box-shadow 0.2s, transform 0.2s; }
-    .axis-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.1); transform: translateY(-2px); }
-    .card-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; }
-    .card-badge { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.375rem; font-weight: 800; color: #fff; flex-shrink: 0; }
-    .card-header h3 { font-size: 1.0625rem; font-weight: 700; }
-    .card-summary { color: #64748b; font-size: 0.875rem; margin-bottom: 1rem; }
+    .overall-label { font-size: 0.75rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.25rem; }
+    .overall-label-A { color: #16a34a; }
+    .overall-label-B { color: #2563eb; }
+    .overall-label-C { color: #ca8a04; }
+    .overall-label-D { color: #ea580c; }
+    .overall-label-F { color: #dc2626; }
+    .overall-section h2 { font-size: 1.25rem; font-weight: 700; margin-bottom: 0.75rem; }
+    .overall-section p { color: #64748b; max-width: 640px; margin: 0 auto; font-size: 0.9375rem; line-height: 1.8; }
+
+    /* Axis Cards */
+    .dashboard-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; margin-bottom: 3rem; }
+    .axis-card { background: #fff; border-radius: 16px; padding: 0; text-decoration: none; color: inherit; display: block; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: box-shadow 0.2s, transform 0.2s; }
+    .axis-card:hover { box-shadow: 0 8px 24px rgba(0,0,0,0.1); transform: translateY(-3px); }
+    .card-accent { height: 4px; }
+    .card-accent-A { background: linear-gradient(90deg, #22c55e, #16a34a); }
+    .card-accent-B { background: linear-gradient(90deg, #3b82f6, #2563eb); }
+    .card-accent-C { background: linear-gradient(90deg, #eab308, #ca8a04); }
+    .card-accent-D { background: linear-gradient(90deg, #f97316, #ea580c); }
+    .card-accent-F { background: linear-gradient(90deg, #ef4444, #dc2626); }
+    .card-body { padding: 1.5rem 1.75rem; }
+    .card-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 0.75rem; }
+    .card-badge { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; font-weight: 800; color: #fff; flex-shrink: 0; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+    .card-header h3 { font-size: 1rem; font-weight: 700; }
+    .card-summary { color: #64748b; font-size: 0.8125rem; margin-bottom: 1rem; line-height: 1.7; }
+    .card-dist { display: flex; height: 6px; border-radius: 99px; overflow: hidden; background: #f1f5f9; margin-bottom: 0.75rem; }
+    .card-dist-critical { background: #dc2626; }
+    .card-dist-high { background: #ea580c; }
+    .card-dist-medium { background: #eab308; }
+    .card-dist-low { background: #22c55e; }
     .card-stats { display: flex; gap: 0.5rem; flex-wrap: wrap; }
-    .card-stat { font-size: 0.75rem; padding: 0.125rem 0.5rem; border-radius: 9999px; font-weight: 600; }
+    .card-stat { font-size: 0.6875rem; padding: 0.1875rem 0.5rem; border-radius: 9999px; font-weight: 600; letter-spacing: 0.02em; }
     .card-stat-critical { background: #fef2f2; color: #dc2626; }
     .card-stat-high { background: #fff7ed; color: #ea580c; }
     .card-stat-medium { background: #fefce8; color: #ca8a04; }
-    .card-stat-low { background: #f0fdf4; color: #65a30d; }
-    .section-title { font-size: 1.25rem; font-weight: 700; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 2px solid #e2e8f0; }
+    .card-stat-low { background: #f0fdf4; color: #16a34a; }
+
+    /* Section Title */
+    .section-title { font-size: 1.125rem; font-weight: 700; margin-bottom: 1.25rem; padding-bottom: 0.75rem; border-bottom: 2px solid #e2e8f0; }
+
+    /* Priority Items */
     .priority-list { margin-bottom: 2rem; }
-    .priority-item { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 1rem 1.5rem; margin-bottom: 0.75rem; display: flex; gap: 1rem; align-items: flex-start; }
-    .priority-number { width: 28px; height: 28px; background: #ef4444; color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8rem; flex-shrink: 0; }
+    .priority-item { background: #fff; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 0.75rem; display: flex; gap: 1rem; align-items: flex-start; box-shadow: 0 1px 3px rgba(0,0,0,0.06); border-left: 4px solid #ef4444; transition: box-shadow 0.15s; }
+    .priority-item:hover { box-shadow: 0 4px 12px rgba(0,0,0,0.08); }
+    .priority-number { width: 28px; height: 28px; background: linear-gradient(135deg, #ef4444, #dc2626); color: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.8125rem; flex-shrink: 0; }
     .priority-content { flex: 1; }
-    .priority-content strong { font-size: 0.9375rem; }
-    .priority-content p { color: #64748b; font-size: 0.8125rem; margin: 0.25rem 0 0; }
-    .priority-meta { font-size: 0.75rem; color: #94a3b8; }
+    .priority-content strong { font-size: 0.9375rem; display: block; margin-bottom: 0.25rem; }
+    .priority-content p { color: #64748b; font-size: 0.8125rem; margin: 0; line-height: 1.7; }
+    .priority-meta { font-size: 0.6875rem; color: #94a3b8; white-space: nowrap; padding-top: 0.125rem; }
+
+    /* Footer */
     .footer { text-align: center; color: #94a3b8; font-size: 0.75rem; padding: 2rem 0; border-top: 1px solid #e2e8f0; margin-top: 2rem; }
+
+    /* Print */
+    @media print {
+      body { background: #fff; }
+      .overall-section { box-shadow: none; border: 1px solid #e2e8f0; }
+      .axis-card { box-shadow: none; border: 1px solid #e2e8f0; }
+      .axis-card:hover, .priority-item:hover { transform: none; box-shadow: none; }
+    }
+
+    /* Mobile */
+    @media (max-width: 640px) {
+      .header { padding: 2rem 1rem; }
+      .overall-section { padding: 2rem 1.25rem; }
+      .priority-item { flex-direction: column; gap: 0.5rem; }
+      .priority-meta { white-space: normal; }
+    }
   </style>
 </head>
 <body>
   <div class="header">
-    <h1>プロジェクトレビュー ダッシュボード</h1>
-    <div class="meta">{PROJECT_NAME} | {DATE}</div>
+    <div class="header-inner">
+      <h1>プロジェクトレビュー ダッシュボード</h1>
+      <div class="meta">{PROJECT_NAME} | {DATE}</div>
+    </div>
   </div>
   <div class="container">
     <div class="overall-section">
       <div class="overall-badge grade-{OVERALL_GRADE}">{OVERALL_GRADE}</div>
+      <div class="overall-label overall-label-{OVERALL_GRADE}">{OVERALL_GRADE_LABEL}</div>
+      <!-- OVERALL_GRADE_LABEL: A=優秀 B=良好 C=要改善 D=要注意 F=危険 -->
       <h2>総合評価</h2>
       <p>{OVERALL_SUMMARY}</p>
     </div>
@@ -420,16 +537,25 @@ Glob で `src/**/*.ts` と `src/**/*.tsx`（または該当する拡張子）を
       <!-- 各軸のカードを以下の形式で挿入 -->
       <!--
       <a href="{axis}.html" class="axis-card">
-        <div class="card-header">
-          <div class="card-badge grade-{GRADE}">{GRADE}</div>
-          <h3>{AXIS_NAME_JA}</h3>
-        </div>
-        <p class="card-summary">{ONE_LINE_SUMMARY}</p>
-        <div class="card-stats">
-          <span class="card-stat card-stat-critical">Critical: N</span>
-          <span class="card-stat card-stat-high">High: N</span>
-          <span class="card-stat card-stat-medium">Medium: N</span>
-          <span class="card-stat card-stat-low">Low: N</span>
+        <div class="card-accent card-accent-{GRADE}"></div>
+        <div class="card-body">
+          <div class="card-header">
+            <div class="card-badge grade-{GRADE}">{GRADE}</div>
+            <h3>{AXIS_NAME_JA}</h3>
+          </div>
+          <p class="card-summary">{ONE_LINE_SUMMARY}</p>
+          <div class="card-dist">
+            <div class="card-dist-critical" style="width:{CRITICAL_PCT}%"></div>
+            <div class="card-dist-high" style="width:{HIGH_PCT}%"></div>
+            <div class="card-dist-medium" style="width:{MEDIUM_PCT}%"></div>
+            <div class="card-dist-low" style="width:{LOW_PCT}%"></div>
+          </div>
+          <div class="card-stats">
+            <span class="card-stat card-stat-critical">Critical: N</span>
+            <span class="card-stat card-stat-high">High: N</span>
+            <span class="card-stat card-stat-medium">Medium: N</span>
+            <span class="card-stat card-stat-low">Low: N</span>
+          </div>
         </div>
       </a>
       -->
