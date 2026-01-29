@@ -71,6 +71,25 @@
     .priority-content p { color: #64748b; font-size: 0.8125rem; margin: 0; line-height: 1.7; }
     .priority-meta { font-size: 0.6875rem; color: #94a3b8; white-space: nowrap; padding-top: 0.125rem; }
 
+    /* Coverage Section */
+    .coverage-section { margin-bottom: 3rem; }
+    .coverage-stats { display: flex; gap: 1rem; margin-bottom: 1.25rem; flex-wrap: wrap; }
+    .coverage-stat { background: #fff; border-radius: 12px; padding: 1.25rem 1.5rem; flex: 1; min-width: 180px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .coverage-stat .cs-value { font-size: 1.75rem; font-weight: 800; color: #1e293b; }
+    .coverage-stat .cs-label { font-size: 0.75rem; color: #64748b; margin-top: 0.125rem; font-weight: 600; }
+    .file-list-toggle { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); overflow: hidden; }
+    .file-list-toggle summary { padding: 1rem 1.5rem; cursor: pointer; font-weight: 700; font-size: 0.9375rem; color: #334155; list-style: none; display: flex; align-items: center; gap: 0.5rem; transition: background 0.15s; }
+    .file-list-toggle summary:hover { background: #f8fafc; }
+    .file-list-toggle summary::before { content: '▶'; font-size: 0.625rem; transition: transform 0.2s; color: #94a3b8; }
+    .file-list-toggle[open] summary::before { transform: rotate(90deg); }
+    .file-list-toggle summary .fl-count { font-size: 0.75rem; font-weight: 600; color: #64748b; background: #f1f5f9; padding: 0.125rem 0.625rem; border-radius: 99px; }
+    .file-list-table { width: 100%; border-collapse: collapse; }
+    .file-list-table th { background: #f8fafc; padding: 0.625rem 1.5rem; text-align: left; font-size: 0.6875rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; border-top: 1px solid #e2e8f0; }
+    .file-list-table td { padding: 0.5rem 1.5rem; border-top: 1px solid #f1f5f9; font-size: 0.8125rem; }
+    .file-list-table tr:hover td { background: #f8fafc; }
+    .fl-path { font-family: 'SF Mono', 'Fira Code', Consolas, monospace; font-size: 0.75rem; color: #6366f1; word-break: break-all; }
+    .fl-desc { color: #475569; }
+
     /* Footer */
     .footer { text-align: center; color: #94a3b8; font-size: 0.75rem; padding: 2rem 0; border-top: 1px solid #e2e8f0; margin-top: 2rem; }
 
@@ -150,6 +169,41 @@
       </div>
       -->
       {PRIORITY_ITEMS}
+    </div>
+
+    <h2 class="section-title">レビュー対象ファイル</h2>
+    <div class="coverage-section">
+      <div class="coverage-stats">
+        <div class="coverage-stat">
+          <div class="cs-value">{TOTAL_FILES_REVIEWED}</div>
+          <div class="cs-label">レビュー対象ファイル数</div>
+        </div>
+        <div class="coverage-stat">
+          <div class="cs-value">{TOTAL_INPUT_TOKENS}</div>
+          <div class="cs-label">入力トークン数（概算）</div>
+        </div>
+      </div>
+      <details class="file-list-toggle">
+        <summary>ファイル一覧を表示 <span class="fl-count">{TOTAL_FILES_REVIEWED}件</span></summary>
+        <table class="file-list-table">
+          <thead>
+            <tr>
+              <th>ファイルパス</th>
+              <th>説明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 各ファイルを以下の形式で行として挿入 -->
+            <!--
+            <tr>
+              <td class="fl-path">src/path/to/file.ts</td>
+              <td class="fl-desc">ファイルの役割・内容の説明</td>
+            </tr>
+            -->
+            {FILE_LIST_ROWS}
+          </tbody>
+        </table>
+      </details>
     </div>
   </div>
   <div class="footer">

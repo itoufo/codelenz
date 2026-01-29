@@ -90,6 +90,25 @@
     .roadmap-content strong { display: block; margin-bottom: 0.375rem; font-size: 0.9375rem; }
     .roadmap-content p { color: #64748b; font-size: 0.875rem; margin: 0; line-height: 1.7; }
 
+    /* Reviewed Files */
+    .reviewed-files { margin-bottom: 2rem; }
+    .rf-summary { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+    .rf-stat { background: #fff; border-radius: 10px; padding: 0.875rem 1.25rem; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .rf-stat .rf-value { font-size: 1.25rem; font-weight: 800; color: #1e293b; }
+    .rf-stat .rf-label { font-size: 0.6875rem; color: #64748b; font-weight: 600; }
+    .rf-toggle { background: #fff; border-radius: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); overflow: hidden; }
+    .rf-toggle summary { padding: 0.875rem 1.25rem; cursor: pointer; font-weight: 700; font-size: 0.875rem; color: #334155; list-style: none; display: flex; align-items: center; gap: 0.5rem; transition: background 0.15s; }
+    .rf-toggle summary:hover { background: #f8fafc; }
+    .rf-toggle summary::before { content: '▶'; font-size: 0.625rem; transition: transform 0.2s; color: #94a3b8; }
+    .rf-toggle[open] summary::before { transform: rotate(90deg); }
+    .rf-toggle summary .rf-count { font-size: 0.75rem; font-weight: 600; color: #64748b; background: #f1f5f9; padding: 0.125rem 0.625rem; border-radius: 99px; }
+    .rf-table { width: 100%; border-collapse: collapse; }
+    .rf-table th { background: #f8fafc; padding: 0.5rem 1.25rem; text-align: left; font-size: 0.6875rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em; border-top: 1px solid #e2e8f0; }
+    .rf-table td { padding: 0.4375rem 1.25rem; border-top: 1px solid #f1f5f9; font-size: 0.8125rem; }
+    .rf-table tr:hover td { background: #f8fafc; }
+    .rf-path { font-family: 'SF Mono', 'Fira Code', Consolas, monospace; font-size: 0.75rem; color: #6366f1; word-break: break-all; }
+    .rf-desc { color: #475569; }
+
     /* Footer */
     .footer { text-align: center; color: #94a3b8; font-size: 0.75rem; padding: 2rem 0; border-top: 1px solid #e2e8f0; margin-top: 2rem; }
 
@@ -98,6 +117,7 @@
       body { background: #fff; }
       .header { break-after: avoid; }
       .finding-card, .roadmap-item { break-inside: avoid; }
+      .rf-toggle[open] { break-inside: avoid; }
       .stat-card:hover, .finding-card:hover, .roadmap-item:hover { transform: none; box-shadow: none; }
     }
 
@@ -190,6 +210,41 @@
       </div>
       -->
       {ROADMAP_ITEMS}
+    </div>
+
+    <h2 class="section-title">レビュー対象ファイル</h2>
+    <div class="reviewed-files">
+      <div class="rf-summary">
+        <div class="rf-stat">
+          <div class="rf-value">{TOTAL_FILES_REVIEWED}</div>
+          <div class="rf-label">レビュー対象ファイル数</div>
+        </div>
+        <div class="rf-stat">
+          <div class="rf-value">{TOTAL_INPUT_TOKENS}</div>
+          <div class="rf-label">入力トークン数（概算）</div>
+        </div>
+      </div>
+      <details class="rf-toggle">
+        <summary>ファイル一覧を表示 <span class="rf-count">{TOTAL_FILES_REVIEWED}件</span></summary>
+        <table class="rf-table">
+          <thead>
+            <tr>
+              <th>ファイルパス</th>
+              <th>説明</th>
+            </tr>
+          </thead>
+          <tbody>
+            <!-- 各ファイルを以下の形式で行として挿入 -->
+            <!--
+            <tr>
+              <td class="rf-path">src/path/to/file.ts</td>
+              <td class="rf-desc">ファイルの役割・内容の説明</td>
+            </tr>
+            -->
+            {FILE_LIST_ROWS}
+          </tbody>
+        </table>
+      </details>
     </div>
   </div>
   <div class="footer">

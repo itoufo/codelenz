@@ -50,11 +50,14 @@ Glob で `src/**/*.ts` と `src/**/*.tsx`（または該当する拡張子）を
 
 各軸について:
 1. 後述の「レビュー基準」に沿って対象ファイルを読み込み、分析する
+   - **読み込んだファイルを記録する**: ファイルパス、概算トークン数、ファイルの役割を記録しておく
+   - 概算トークン数は読み込んだ行数×4で算出する（1行≒4トークン）
 2. 検出事項をリストアップする（フォーマットは後述）
 3. グレード（A-F）を決定する
 4. サマリー（日本語、3-5文）を作成する
 5. 改善ロードマップ（優先順3-5項目）を作成する
 6. `~/.claude/skills/project-review/templates/axis-report.html` を Read で読み込み、プレースホルダを置換して `reviews/{軸名}.html` として Write で出力する
+   - `{TOTAL_FILES_REVIEWED}`, `{TOTAL_INPUT_TOKENS}`, `{FILE_LIST_ROWS}` にはその軸でレビューしたファイルの情報を埋める
 
 ### Step 4: ダッシュボード生成
 
@@ -62,6 +65,7 @@ Glob で `src/**/*.ts` と `src/**/*.tsx`（または該当する拡張子）を
 - 各軸のグレードとサマリーを集約
 - 総合グレードを算出（A=4, B=3, C=2, D=1, F=0 の平均→四捨五入で逆変換）
 - 全軸横断の優先改善事項 Top 5（Critical/High の検出事項から選出）
+- `{TOTAL_FILES_REVIEWED}`, `{TOTAL_INPUT_TOKENS}`, `{FILE_LIST_ROWS}` には全軸で読み込んだファイルの合計（重複除去済み）を埋める
 
 ### Step 5: 結果報告
 
@@ -235,6 +239,9 @@ Glob で `src/**/*.ts` と `src/**/*.tsx`（または該当する拡張子）を
 - `{TOTAL_FINDINGS}` -- 検出事項の合計数
 - `{FINDING_CARDS}` -- 検出事項カードのHTML（下記形式）
 - `{ROADMAP_ITEMS}` -- ロードマップ項目のHTML（下記形式）
+- `{TOTAL_FILES_REVIEWED}` -- レビュー対象ファイル数
+- `{TOTAL_INPUT_TOKENS}` -- 入力トークン数（概算）
+- `{FILE_LIST_ROWS}` -- ファイル一覧テーブル行のHTML（下記形式）
 - `{TIMESTAMP}` -- ISO 8601 形式のタイムスタンプ
 
 **検出事項カードの形式**:
@@ -263,6 +270,14 @@ Glob で `src/**/*.ts` と `src/**/*.tsx`（または該当する拡張子）を
 </div>
 ```
 
+**ファイル一覧行の形式**:
+```html
+<tr>
+  <td class="rf-path">src/path/to/file.ts</td>
+  <td class="rf-desc">ファイルの役割・内容の説明</td>
+</tr>
+```
+
 ### ダッシュボード用テンプレート（index.html）
 
 **テンプレートファイル**: `~/.claude/skills/project-review/templates/dashboard.html`
@@ -277,6 +292,9 @@ Glob で `src/**/*.ts` と `src/**/*.tsx`（または該当する拡張子）を
 - `{OVERALL_SUMMARY}` -- 総合サマリー文
 - `{AXIS_CARDS}` -- 軸カードのHTML（下記形式）
 - `{PRIORITY_ITEMS}` -- 優先改善事項のHTML（下記形式）
+- `{TOTAL_FILES_REVIEWED}` -- レビュー対象ファイル数
+- `{TOTAL_INPUT_TOKENS}` -- 入力トークン数（概算）
+- `{FILE_LIST_ROWS}` -- ファイル一覧テーブル行のHTML（下記形式）
 - `{TIMESTAMP}` -- ISO 8601 形式のタイムスタンプ
 
 **軸カードの形式**:
@@ -315,6 +333,14 @@ Glob で `src/**/*.ts` と `src/**/*.tsx`（または該当する拡張子）を
   </div>
   <div class="priority-meta">軸名 | ファイル</div>
 </div>
+```
+
+**ファイル一覧行の形式**:
+```html
+<tr>
+  <td class="fl-path">src/path/to/file.ts</td>
+  <td class="fl-desc">ファイルの役割・内容の説明</td>
+</tr>
 ```
 
 ---
